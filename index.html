@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator Pro — Big Integer Engine</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ───────── HEADER ───────── -->
+  <header>
+    <div class="logo-block">
+      <h1>Calculator Pro</h1>
+      <p>Big Integer Engine · Auto Algorithm Selection</p>
+    </div>
+    <div class="algo-legend">
+      <div class="legend-item"><span class="legend-dot" style="background:var(--native)"></span>&lt;64 digits · Native</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--karatsuba)"></span>64–500 · Karatsuba</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--toomcook)"></span>500–5000 · Toom-Cook</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--fft)"></span>5000+ · FFT</div>
+    </div>
+  </header>
+
+  <!-- ───────── MAIN GRID ───────── -->
+  <div class="main-grid">
+
+    <!-- LEFT: Calculator -->
+    <div>
+      <div class="calc-card" id="calcCard">
+
+        <!-- Display -->
+        <div class="display-area">
+          <div class="display-label">Input Numbers</div>
+
+          <div class="input-row">
+            <!-- Number A -->
+            <div class="num-input-wrap">
+              <label>NUMBER A</label>
+              <textarea class="num-input" id="numA" placeholder="Enter first number…" spellcheck="false"></textarea>
+              <div class="digit-count" id="countA">0 digits</div>
+            </div>
+
+            <!-- Operator -->
+            <div class="operator-select-wrap">
+              <div class="op-label">OP</div>
+              <div class="op-selector">
+                <button class="op-btn active" data-op="+"   title="Add">+</button>
+                <button class="op-btn"        data-op="-"   title="Subtract">−</button>
+                <button class="op-btn"        data-op="*"   title="Multiply">×</button>
+                <button class="op-btn"        data-op="/"   title="Divide">÷</button>
+                <button class="op-btn"        data-op="%"   title="Modulo">%</button>
+                <button class="op-btn"        data-op="^"   title="Power">^</button>
+                <button class="op-btn gcd-btn" data-op="gcd" title="GCD">GCD</button>
+              </div>
+            </div>
+
+            <!-- Number B -->
+            <div class="num-input-wrap">
+              <label>NUMBER B</label>
+              <textarea class="num-input" id="numB" placeholder="Enter second number…" spellcheck="false"></textarea>
+              <div class="digit-count" id="countB">0 digits</div>
+            </div>
+          </div>
+
+          <!-- Algorithm Badge -->
+          <div class="algo-badge-row">
+            <span class="algo-badge native" id="algoBadge">⚡ Native JS</span>
+            <span class="complexity-tag"   id="complexityTag">O(n)</span>
+          </div>
+
+          <!-- Result -->
+          <div class="result-area">
+            <div class="result-label">
+              <span>RESULT</span>
+              <span class="copy-icon" title="Copy result" onclick="copyResult()">⎘ copy</span>
+            </div>
+            <div class="result-value" id="resultDisplay">
+              <span class="result-placeholder">Awaiting calculation…</span>
+            </div>
+            <div class="result-digits" id="resultDigits"></div>
+          </div>
+        </div><!-- /display-area -->
+
+        <!-- Action Buttons -->
+        <div class="btn-row">
+          <button class="btn btn-calculate" id="calcBtn" onclick="calculate()">CALCULATE</button>
+          <button class="btn btn-clear"  onclick="clearAll()">Clear</button>
+          <button class="btn btn-copy"   onclick="copyResult()">Copy Result</button>
+        </div>
+
+        <!-- Quick Generator -->
+        <div class="quick-gen">
+          <div class="quick-gen-title">Quick Generate Random Numbers</div>
+          <div class="gen-btns">
+            <button class="gen-btn" onclick="generateNum(10)">10 digits</button>
+            <button class="gen-btn" onclick="generateNum(50)">50 digits</button>
+            <button class="gen-btn" onclick="generateNum(100)">100 digits</button>
+            <button class="gen-btn" onclick="generateNum(500)">500 digits</button>
+            <button class="gen-btn" onclick="generateNum(1000)">1k digits</button>
+            <button class="gen-btn" onclick="generateNum(2000)">2k digits</button>
+            <button class="gen-btn" onclick="generateNum(5000)">5k digits</button>
+            <button class="gen-btn" onclick="generateNum(10000)">10k digits</button>
+          </div>
+        </div>
+
+      </div><!-- /calc-card -->
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="sidebar">
+
+      <!-- Algorithm Map -->
+      <div class="side-card">
+        <div class="side-card-header"><span class="icon">⚙</span> Algorithm Map</div>
+        <div class="algo-map" id="algoMap">
+          <div class="algo-row" id="algoRow-native">
+            <div class="algo-row-indicator" style="background:var(--native)"></div>
+            <div class="algo-row-info">
+              <div class="algo-row-name" style="color:var(--native)">Native JS BigInt</div>
+              <div class="algo-row-range">&lt; 64 digits</div>
+            </div>
+            <div class="algo-row-complexity">O(n)</div>
+          </div>
+          <div class="algo-row" id="algoRow-karatsuba">
+            <div class="algo-row-indicator" style="background:var(--karatsuba)"></div>
+            <div class="algo-row-info">
+              <div class="algo-row-name" style="color:var(--karatsuba)">Karatsuba</div>
+              <div class="algo-row-range">64 – 500 digits</div>
+            </div>
+            <div class="algo-row-complexity">O(n^1.585)</div>
+          </div>
+          <div class="algo-row" id="algoRow-toomcook">
+            <div class="algo-row-indicator" style="background:var(--toomcook)"></div>
+            <div class="algo-row-info">
+              <div class="algo-row-name" style="color:var(--toomcook)">Toom-Cook 3-way</div>
+              <div class="algo-row-range">500 – 5000 digits</div>
+            </div>
+            <div class="algo-row-complexity">O(n^1.465)</div>
+          </div>
+          <div class="algo-row" id="algoRow-fft">
+            <div class="algo-row-indicator" style="background:var(--fft)"></div>
+            <div class="algo-row-info">
+              <div class="algo-row-name" style="color:var(--fft)">FFT / Schönhage</div>
+              <div class="algo-row-range">5000+ digits</div>
+            </div>
+            <div class="algo-row-complexity">O(n log n)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="side-card">
+        <div class="side-card-header"><span class="icon">📊</span> Stats</div>
+        <div class="stats-grid">
+          <div class="stat-cell"><span class="stat-val" id="statTime">—</span><span class="stat-lbl">Time (ms)</span></div>
+          <div class="stat-cell"><span class="stat-val" id="statDigits">—</span><span class="stat-lbl">Result Digits</span></div>
+          <div class="stat-cell"><span class="stat-val" id="statAlgo">—</span><span class="stat-lbl">Algorithm</span></div>
+          <div class="stat-cell"><span class="stat-val" id="statOps">0</span><span class="stat-lbl">Calculations</span></div>
+        </div>
+        <div class="perf-area">
+          <div class="perf-row">
+            <span class="perf-key">Performance</span>
+            <span class="perf-val" id="perfLabel">—</span>
+          </div>
+          <div class="perf-bar-wrap">
+            <div class="perf-bar" id="perfBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="side-card">
+        <div class="side-card-header"><span class="icon">🕘</span> History</div>
+        <div class="history-area" id="historyArea">
+          <div class="empty-history">No calculations yet</div>
+        </div>
+      </div>
+
+    </div><!-- /sidebar -->
+  </div><!-- /main-grid -->
+</div><!-- /app -->
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script src="js/algorithms.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
